@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Svitlo для Kindle</title><style>
+body{font:17px/1.5 "Segoe UI",Arial,sans-serif;background:#f3f3f0;color:#1b1b1b;margin:0}
+main{max-width:660px;margin:0 auto;padding:28px 20px 60px}h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d6d6d0;border-radius:8px;padding:18px 20px;margin-top:14px}
+select,input,button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #777;background:#fff;color:inherit}input{width:70px}
+button{cursor:pointer;margin:4px 6px 4px 0}button.p{background:#1b1b1b;color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}p{margin:8px 0}li{margin:4px 0}ol{padding-left:24px;margin:8px 0}
+.ok{color:#176b34;font-weight:600}.bad{color:#a32020;font-weight:600}pre{background:#eee;padding:10px;overflow:auto;font-size:13px;max-height:260px}
+label{margin-right:14px}[hidden]{display:none}</style></head><body><main>
+<h1>Svitlo для Kindle 3</h1><p>Kindle Keyboard, прошивка 3.4.3</p>
+<section><p id="k">Шукаю Kindle…</p><h2 id="t"></h2><div id="d"></div>
+<p id="mod" hidden><label>Початок серійного номера <select id="sn"><option value="">Оберіть</option><option value="k3w">B008 (Wi-Fi)</option><option value="k3g">B006 (3G, США)</option><option value="k3gb">B00A (3G, Європа)</option></select></label><br>На Kindle: Home, Menu, Settings, наступна сторінка, Device Info.</p>
+<div id="cfg" hidden><p><label>Область <select id="r"><option value="">Оберіть</option>__REGIONS__</select></label>
+<label>Група <input id="g" placeholder="3.1" inputmode="decimal"></label></p></div>
+<div id="b"></div><p id="m" role="status"></p></section>
+<section id="ls" hidden><h2>Журнал Kindle</h2><p>Якщо щось не працює, скопіюйте цей текст.</p><pre id="l"></pre></section>
+<p><button id="q">Закрити програму</button></p></main><script>
+const $=i=>document.getElementById(i),UPD='<ol><li>У Windows натисніть «Безпечно вийняти» і від\'єднайте кабель.</li><li>На Kindle: Home, Menu, Settings, знову Menu, «Update Your Kindle», OK.</li><li>Не чіпайте Kindle, поки він не перезавантажиться.</li>';
+const S={
+none:['Підключіть Kindle кабелем','<p>На екрані Kindle має з\'явитися «USB Drive Mode». Якщо зараз працює годинник, спершу натисніть на Kindle кнопку Home і зачекайте хвилину.</p>',[]],
+clean:['Крок 1 з 2. Дозволити сторонні програми','<p>Перед початком:</p><ol><li>Скопіюйте свої книги з папки documents на комп\'ютер.</li><li>Зарядіть Kindle хоча б наполовину.</li><li>Підключіть його до домашнього Wi-Fi у звичайному меню, щоб він запам\'ятав пароль.</li></ol><p>Цей крок записує джейлбрейк 0.13.N від NiLuJe. Він змінює системні файли Kindle.</p>',[['jailbreak','Записати джейлбрейк',1]]],
+'jb-pending':['Запустіть оновлення на Kindle',UPD+'<li>Знову підключіть кабель.</li></ol><p>Якщо після цього ви знову бачите цей крок, джейлбрейк не встановився. Запам\'ятайте код помилки з екрана Kindle, наприклад U007.</p>',[]],
+jailbroken:['Крок 2 з 2. Встановити Svitlo','<p>Джейлбрейк є. Оберіть свій графік. Групу потім можна змінити на самому Kindle.</p>',[['install','Записати Svitlo',1]],1],
+'install-pending':['Запустіть друге оновлення на Kindle',UPD+'<li>Зачекайте ще приблизно дві хвилини: годинник відкриється сам.</li></ol>',[]],
+done:['Svitlo встановлено','<p>Після ввімкнення Kindle спершу покаже звичайну читалку, а приблизно через дві хвилини відкриє годинник. Від\'єднайте кабель, щоб він запустився.</p>',[['config','Зберегти область і групу',1],['refresh','Оновити або ввімкнути знову'],['off','Вимкнути'],['remove','Видалити']],1],
+'remove-pending':['Завершіть видалення на Kindle',UPD+'</ol>',[]]};
+let cur='',busy=false;const msg=(t,c)=>{$('m').textContent=t;$('m').className=c||''};
+async function act(a,label){if(a==='remove'&&!confirm('Видалити Svitlo з Kindle? Джейлбрейк залишиться.'))return;busy=true;document.querySelectorAll('#b button').forEach(x=>x.disabled=true);msg('Записую, не від\'єднуйте кабель…');
+ try{const r=await fetch('/act',{method:'POST',headers:{'X-Svitlo':'1'},body:new URLSearchParams({a,r:$('r').value,g:$('g').value,m:$('sn').value})});if(!r.ok)throw Error(await r.text());msg('Записано.','ok')}catch(e){msg(e.message,'bad')}
+ busy=false;cur='';poll(true)}
+async function poll(keep){if(busy)return;let s;try{s=await(await fetch('/status')).json()}catch(e){$('k').textContent='Програму закрито. Запустіть її знову.';$('k').className='bad';$('b').textContent='';return}
+ if(busy)return;$('k').textContent=s.kindle?'Kindle підключено: '+s.kindle:'Kindle не підключено';$('k').className=s.kindle?'ok':'';
+ $('ls').hidden=!s.log;$('l').textContent=s.log||'';
+ const id=s.stage+s.off+(s.foreign||[]).join();if(id===cur)return;cur=id;if(keep!==true)msg('');const v=S[s.stage];$('t').textContent=v[0]+(s.stage==='done'&&s.off?' (вимкнено)':'');$('d').innerHTML=v[1];
+ $('cfg').hidden=!v[3];$('mod').hidden=!['clean','jailbroken','done'].includes(s.stage);if(s.model)$('sn').value=s.model;if(v[3]&&s.region){$('r').value=s.region;$('g').value=s.group}
+ $('b').textContent='';for(const[a,l,p]of v[2]){const x=document.createElement('button');x.textContent=l;if(p)x.className='p';x.onclick=()=>act(a,l);$('b').append(x)}
+ if(s.foreign&&s.foreign.length)msg('На Kindle є інші файли оновлень: '+s.foreign.join(', ')+'. Спершу приберіть їх.','bad')}
+$('q').onclick=async()=>{try{await fetch('/quit',{method:'POST',headers:{'X-Svitlo':'1'}})}catch(e){}setTimeout(poll,600)};
+poll();setInterval(poll,2500)</script></body></html>

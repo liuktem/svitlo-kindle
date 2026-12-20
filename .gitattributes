@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bin binary
+*.dat binary
+*.sig binary
+*.jpg binary
+*.png binary
+third_party/** -text

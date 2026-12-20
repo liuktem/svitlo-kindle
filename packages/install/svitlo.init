@@ -1,0 +1,23 @@
+#!/bin/sh
+# Svitlo OS: запускається після стандартної системи і ніколи не затримує завантаження.
+# Щоб вимкнути: видаліть папку svitlo на диску Kindle або створіть у ній файл off.txt
+
+DIR=/mnt/us/svitlo
+
+case "$1" in
+	start)
+		(
+			cd /
+			# Час, за який можна підключити кабель у звичайній системі
+			sleep 75
+			# Поки Kindle підключений до комп'ютера, /mnt/us недоступна: чекаємо
+			while [ ! -d /mnt/us/documents ] ; do sleep 10 ; done
+			[ -f ${DIR}/start.sh ] || exit 0
+			[ -f ${DIR}/off.txt ] && exit 0
+			cp -f ${DIR}/start.sh /var/tmp/svitlo-start.sh || exit 0
+			exec /bin/sh /var/tmp/svitlo-start.sh
+		) </dev/null >/dev/null 2>&1 &
+	;;
+esac
+
+exit 0
